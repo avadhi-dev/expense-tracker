@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Expense Tracker</title>
+  <style>
+  body {
+    font-family: Arial, sans-serif;
+    background: #f2f4f8;
+    max-width: 500px;
+    margin: 30px auto;
+    padding: 20px;
+  }
+  h1 { text-align: center; }
+  input, button {
+    padding: 10px;
+    margin: 4px 0;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+  }
+  button { background: #4f46e5; color: white; cursor: pointer; }
+  ul { padding: 0; }
+  li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: white;
+    padding: 10px;
+    margin: 8px 0;
+    border-radius: 6px;
+  }
+  li button { background: #dc2626; }
+  #total { font-size: 20px; font-weight: bold; }
+</style>
+</head>
+<body>
+  <h1>Expense Tracker</h1>
+
+  <input id="title" type="text" placeholder="Expense title">
+  <input id="amount" type="number" placeholder="Amount">
+  <button id="add">Add</button>
+
+  <ul id="list"></ul>
+  <p id="total">Total: Rs.0</p>
+
+  <script>
+    let expenses = JSON.parse(localStorage.getItem("expenses")) || [];
+    function show(){
+        const list = document.getElementById("list");
+        list.innerHTML = "";
+        let total = 0;
+
+        expenses.forEach((e, i) => {
+            const li = document.createElement("li");
+            li.textContent = e.title + " - Rs." + e.amount + " ";
+
+            const del = document.createElement("button");
+            del.textContent = "Delete";
+            del.onclick = () => {
+                expenses.splice(i, 1);
+                save();
+            };
+
+            li.appendChild(del);
+            list.appendChild(li);
+            total += e.amount;   
+        });
+        document.getElementById("total").textContent = "Total: Rs." + total;
+    }
+    function save() {
+    localStorage.setItem("expenses", JSON.stringify(expenses));
+    show();
+  }
+
+  document.getElementById("add").onclick = () => {
+    const title = document.getElementById("title").value;
+    const amount = Number(document.getElementById("amount").value);
+    if (!title || amount <= 0) return;
+
+    expenses.push({ title, amount });
+    save();
+
+    document.getElementById("title").value = "";
+    document.getElementById("amount").value = "";
+  };
+
+  show();
+  </script>
+</body>
+</html>
