@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
   <title>Expense Tracker</title>
   <style>
   body {
@@ -44,32 +43,34 @@
   <p id="total">Total: Rs.0</p>
 
   <script>
-    let expenses = JSON.parse(localStorage.getItem("expenses")) || [];
-    function show(){
-        const list = document.getElementById("list");
-        list.innerHTML = "";
-        let total = 0;
+     const API = "http://localhost:3000/expenses";
+  let expenses = [];
 
-        expenses.forEach((e, i) => {
-            const li = document.createElement("li");
-            li.textContent = e.title + " - Rs." + e.amount + " ";
-
-            const del = document.createElement("button");
-            del.textContent = "Delete";
-            del.onclick = () => {
-                expenses.splice(i, 1);
-                save();
-            };
-
-            li.appendChild(del);
-            list.appendChild(li);
-            total += e.amount;   
-        });
-        document.getElementById("total").textContent = "Total: Rs." + total;
-    }
-    function save() {
-    localStorage.setItem("expenses", JSON.stringify(expenses));
+  async function load(url, options) {
+    const res = await fetch(url, options);
+    expenses = await res.json();
     show();
+  }
+
+  function show() {
+    const list = document.getElementById("list");
+    list.innerHTML = "";
+    let total = 0;
+
+    expenses.forEach((e, i) => {
+      const li = document.createElement("li");
+      li.textContent = e.title + " - Rs." + e.amount + " ";
+
+      const del = document.createElement("button");
+      del.textContent = "Delete";
+      del.onclick = () => load(API + "/" + i, { method: "DELETE" });
+
+      li.appendChild(del);
+      list.appendChild(li);
+      total += e.amount;
+    });
+
+    document.getElementById("total").textContent = "Total: Rs." + total;
   }
 
   document.getElementById("add").onclick = () => {
@@ -77,14 +78,17 @@
     const amount = Number(document.getElementById("amount").value);
     if (!title || amount <= 0) return;
 
-    expenses.push({ title, amount });
-    save();
+    load(API, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ title, amount }),
+    });
 
     document.getElementById("title").value = "";
     document.getElementById("amount").value = "";
   };
 
-  show();
+  load(API);
   </script>
 </body>
 </html>
