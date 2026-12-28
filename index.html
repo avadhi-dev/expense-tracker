@@ -3,92 +3,162 @@
 <head>
   <title>Expense Tracker</title>
   <style>
-  body {
-    font-family: Arial, sans-serif;
-    background: #f2f4f8;
-    max-width: 500px;
-    margin: 30px auto;
-    padding: 20px;
-  }
-  h1 { text-align: center; }
-  input, button {
-    padding: 10px;
-    margin: 4px 0;
-    border: 1px solid #ccc;
-    border-radius: 6px;
-  }
-  button { background: #4f46e5; color: white; cursor: pointer; }
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, sans-serif; max-width: 900px; margin: auto; padding: 24px; background: #f4f5fb; color: #1d1f33; }
+  h1 { color: #3730a3; }
+  .cards { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 20px; }
+  .cards .card { flex: 1; min-width: 180px; }
+  .card { background: white; padding: 18px; border-radius: 16px; box-shadow: 0 6px 18px #3730a314; }
+  .cards .card:nth-child(3) { flex: 1.5; color: white; background: linear-gradient(135deg, #4338ca, #9333ea); }
+  h2 { font-size: 30px; margin: 8px 0 0; }
+  input, select { padding: 12px; border: 1px solid #d9dbeb; border-radius: 10px; margin: 4px; background: white; }
+  button { padding: 9px 16px; border: 0; border-radius: 10px; cursor: pointer; }
+  #add { background: #4338ca; color: white; }
   ul { padding: 0; }
-  li {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background: white;
-    padding: 10px;
-    margin: 8px 0;
-    border-radius: 6px;
-  }
-  li button { background: #dc2626; }
-  #total { font-size: 20px; font-weight: bold; }
+  li { display: flex; align-items: center; gap: 8px; background: white; padding: 14px 16px; margin-bottom: 10px; border-radius: 12px; border-left: 5px solid #6366f1; }
+  li button { background: #eef0ff; color: #3730a3; }
+  li button:first-of-type { margin-left: auto; }
+  li button:last-of-type { background: #fdecec; color: #b42318; }
+  #total { font-weight: bold; font-size: 18px; }
 </style>
 </head>
 <body>
   <h1>Expense Tracker</h1>
+  <div class="cards">
+  <div class="card" onclick="changeBudget()" style="cursor:pointer">Monthly budget<h2 id="budget">Rs.8000</h2></div>
+  <div class="card">Spent<h2 id="spent">Rs.0</h2></div>
+  <div class="card">Money left<h2 id="left">Rs.8000</h2></div>
+  <div class="card">Safe to spend today<h2 id="safe">Rs.0</h2></div>
+</div>
+<div class="card" style="margin-bottom:20px">
+  <p id="usedText">Budget used: 0%</p>
+  <div style="background:#e5e7ef; height:10px">
+    <div id="bar" style="background:#2f39b0; height:10px; width:0%"></div>
+  </div>
+</div>
 
   <input id="title" type="text" placeholder="Expense title">
   <input id="amount" type="number" placeholder="Amount">
+  <select id="category">
+  <option>Food</option>
+  <option>Travel</option>
+  <option>Study</option>
+  <option>Other</option>
+  <option>Shopping</option>
+  <option>Healthcare</option>
+  <option>Entertainments</option>
+  <option>Personal care</option>
+  </select>
   <button id="add">Add</button>
+
+  <input id="search" type="text" placeholder="Search expenses">
+  <select id="filter">
+  <option value="">All categories</option>
+  </select>
 
   <ul id="list"></ul>
   <p id="total">Total: Rs.0</p>
 
   <script>
-     const API = "http://localhost:3000/expenses";
-  let expenses = [];
+const API = "http://localhost:3000/expenses";
+const BUDGET_API = "http://localhost:3000/budget";
+let expenses = [];
+let budget = 8000;
+let editId = null;
+const $ = (id) => document.getElementById(id);
+const icons = { Food: "🍔", Travel: "🚌", Study: "📚", Shopping: "🛍️",
+  Healthcare: "💊", Entertainments: "🎬", "Personal care": "🧴" };
 
-  async function load(url, options) {
-    const res = await fetch(url, options);
-    expenses = await res.json();
-    show();
-  }
+async function load(url, options) {
+  const res = await fetch(url, options);
+  expenses = await res.json();
+  show();
+}
 
-  function show() {
-    const list = document.getElementById("list");
-    list.innerHTML = "";
-    let total = 0;
+async function loadBudget(options) {
+  const res = await fetch(BUDGET_API, options);
+  budget = (await res.json()).amount;
+  show();
+}
 
-    expenses.forEach((e, i) => {
-      const li = document.createElement("li");
-      li.textContent = e.title + " - Rs." + e.amount + " ";
+function send(method, data) {
+  return { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) };
+}
 
-      const del = document.createElement("button");
-      del.textContent = "Delete";
-      del.onclick = () => load(API + "/" + e._id, { method: "DELETE" });
+function changeBudget() {
+  const value = Number(prompt("Enter your monthly budget (Rs.):", budget));
+  if (value > 0) loadBudget(send("PUT", { amount: value }));
+}
 
-      li.appendChild(del);
-      list.appendChild(li);
-      total += e.amount;
-    });
+function show() {
+  $("list").innerHTML = "";
+  let total = 0;
+  const text = $("search").value.toLowerCase();
+  const cat = $("filter").value;
 
-    document.getElementById("total").textContent = "Total: Rs." + total;
-  }
+  expenses.forEach((e) => {
+    total += Number(e.amount);
+    const category = e.category || "Other";
+    if (!e.title.toLowerCase().includes(text) || (cat && category !== cat)) return;
 
-  document.getElementById("add").onclick = () => {
-    const title = document.getElementById("title").value;
-    const amount = Number(document.getElementById("amount").value);
-    if (!title || amount <= 0) return;
+    let date = e.date || e.createdAt || "";
+    if (date.includes("T")) date = new Date(date).toLocaleDateString("en-GB");
 
-    load(API, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ title, amount }),
-    });
+    const li = document.createElement("li");
+    li.textContent = (icons[category] || "📦") + " " + e.title + " (" + category + ") - Rs." + e.amount + " - " + date;
 
-    document.getElementById("title").value = "";
-    document.getElementById("amount").value = "";
-  };
+    const edit = document.createElement("button");
+    edit.textContent = "Edit";
+    edit.onclick = () => {
+      $("title").value = e.title;
+      $("amount").value = e.amount;
+      $("category").value = category;
+      editId = e._id;
+      $("add").textContent = "Update";
+    };
 
-  load(API);
-  </script>
+    const del = document.createElement("button");
+    del.textContent = "Delete";
+    del.onclick = () => load(API + "/" + e._id, { method: "DELETE" });
+
+    li.append(edit, del);
+    $("list").appendChild(li);
+  });
+
+  const percent = Math.round((total / budget) * 100);
+  $("total").textContent = "Total: Rs." + total;
+  $("spent").textContent = "Rs." + total;
+  $("left").textContent = "Rs." + (budget - total);
+  $("budget").textContent = "Rs." + budget;
+  $("usedText").textContent = "Budget used: " + percent + "% (Rs." + total + " of Rs." + budget + ")";
+  $("bar").style.width = Math.min(percent, 100) + "%";
+
+  const now = new Date();
+  const daysLeft = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate() - now.getDate() + 1;
+  if ($("safe")) $("safe").textContent = "Rs." + Math.max(0, Math.floor((budget - total) / daysLeft));
+}
+
+$("add").onclick = () => {
+  const title = $("title").value;
+  const amount = Number($("amount").value);
+  const category = $("category").value;
+  if (!title || amount <= 0) return;
+
+  load(editId ? API + "/" + editId : API, send(editId ? "PUT" : "POST", { title, amount, category }));
+  editId = null;
+  $("add").textContent = "Add";
+  $("title").value = "";
+  $("amount").value = "";
+};
+
+for (const option of $("category").options) $("filter").add(new Option(option.text));
+$("filter").onchange = show;
+$("search").oninput = show;
+
+load(API);
+loadBudget();
+</script>
+
+
 </body>
 </html>

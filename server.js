@@ -93,7 +93,12 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-const Expense = mongoose.model("Expense", { title: String, amount: Number });
+const Expense = mongoose.model("Expense", {
+  title: String,
+  amount: Number,
+  category: String,
+  date: { type: Date, default: Date.now }
+});
 
 app.get("/expenses", async (req, res) => {
   res.json(await Expense.find());
@@ -104,9 +109,26 @@ app.post("/expenses", async (req, res) => {
   res.json(await Expense.find());
 });
 
+app.put("/expenses/:id", async (req, res) => {
+  await Expense.findByIdAndUpdate(req.params.id, req.body);
+  res.json(await Expense.find());
+});
+
 app.delete("/expenses/:id", async (req, res) => {
   await Expense.findByIdAndDelete(req.params.id);
   res.json(await Expense.find());
+});
+
+const Budget = mongoose.model("Budget", { amount: Number });
+
+app.get("/budget", async (req, res) => {
+  const data = await Budget.findOne();
+  res.json({ amount: data ? data.amount : 5000 });
+});
+
+app.put("/budget", async (req, res) => {
+  await Budget.findOneAndUpdate({}, { amount: req.body.amount }, { upsert: true });
+  res.json({ amount: req.body.amount });
 });
 
 mongoose.connect(process.env.MONGO_URI)
