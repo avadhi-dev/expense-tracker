@@ -46,35 +46,72 @@
 // app.listen(3000, () => {
 //     console.log("Server running on http://localhost:3000");
 // });
+// require("dotenv").config();
+// const mongoose = require("mongoose");
+
+// mongoose.connect(process.env.MONGO_URI)
+//   .then(() => console.log("MongoDB connected"))
+//   .catch((err) => console.log(err.message));
+
+// const express = require("express");
+// const cors = require("cors");
+
+// const app = express();
+// app.use(cors());
+// app.use(express.json());
+
+// const expenses = [
+//   { title: "Tea", amount: 20 },
+//   { title: "Auto", amount: 50 },
+// ];
+
+// app.get("/expenses", (req, res) => {
+//   res.json(expenses);
+// });
+
+// app.post("/expenses", (req, res) => {
+//   expenses.push(req.body);
+//   res.json(expenses);
+// });
 
 
+// app.delete("/expenses/:index", (req, res) => {
+//   expenses.splice(Number(req.params.index), 1);
+//   res.json(expenses);
+// });
+
+// app.listen(3000, () => {
+//   console.log("Server running on http://localhost:3000");
+// });
+
+require("dotenv").config();
 const express = require("express");
 const cors = require("cors");
+const mongoose = require("mongoose");
 
 const app = express();
 app.use(cors());
 app.use(express.json());
 
-const expenses = [
-  { title: "Tea", amount: 20 },
-  { title: "Auto", amount: 50 },
-];
+const Expense = mongoose.model("Expense", { title: String, amount: Number });
 
-app.get("/expenses", (req, res) => {
-  res.json(expenses);
+app.get("/expenses", async (req, res) => {
+  res.json(await Expense.find());
 });
 
-app.post("/expenses", (req, res) => {
-  expenses.push(req.body);
-  res.json(expenses);
+app.post("/expenses", async (req, res) => {
+  await Expense.create(req.body);
+  res.json(await Expense.find());
 });
 
-
-app.delete("/expenses/:index", (req, res) => {
-  expenses.splice(Number(req.params.index), 1);
-  res.json(expenses);
+app.delete("/expenses/:id", async (req, res) => {
+  await Expense.findByIdAndDelete(req.params.id);
+  res.json(await Expense.find());
 });
 
-app.listen(3000, () => {
-  console.log("Server running on http://localhost:3000");
-});
+mongoose.connect(process.env.MONGO_URI)
+  .then(() => {
+    console.log("MongoDB connected");
+    app.listen(3000, () => console.log("Server running on http://localhost:3000"));
+  })
+  .catch((err) => console.log(err.message));

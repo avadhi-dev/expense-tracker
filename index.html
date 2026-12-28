@@ -63,7 +63,7 @@
 
       const del = document.createElement("button");
       del.textContent = "Delete";
-      del.onclick = () => load(API + "/" + i, { method: "DELETE" });
+      del.onclick = () => load(API + "/" + e._id, { method: "DELETE" });
 
       li.appendChild(del);
       list.appendChild(li);
