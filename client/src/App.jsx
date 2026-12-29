@@ -1,7 +1,13 @@
 import { useState, useEffect } from 'react'
 import './App.css'
+import CategoryChart from "./CategoryChart";
 
-const icons = { Food: '🍔', Travel: '🚌', Shopping: '🛍️', Study: '📚', Bills: '💡', Other: '📦' }
+const icons = {
+  Food: '🍔', Grocery: '🛒', Travel: '🚌', Shopping: '🛍️', Study: '📚',
+  Entertainment: '🎬', Healthcare: '💊', 'Personal Care': '🧴',
+  Bills: '💡', Rent: '🏠', Recharge: '📱', Fitness: '🏋️', Gifts: '🎁',
+  Other: '📦'
+}
 const empty = { title: '', amount: '', category: 'Food' }
 
 const monthKey = (d) => {
@@ -97,6 +103,11 @@ function App() {
       <div className="card progress">
         Budget used: {used}% (Rs.{spent} of Rs.{budget})
         <div className="bar"><div style={{ width: `${Math.min(used, 100)}%` }} /></div>
+      </div>
+
+      <div className="card">
+        <h2>Spending by category</h2>
+        <CategoryChart expenses={monthExpenses} />
       </div>
 
       <div className="controls">

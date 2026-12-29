@@ -20,3 +20,8 @@ li { display: flex; justify-content: space-between; align-items: center; gap: 10
 .del { background: #fdeaea; color: #a83232; }
 .card h2 { color: #1f2340; }
 .card.main h2 { color: white; }
+.recharts-legend-wrapper li {
+  all: unset;
+  display: inline-block;
+  margin-right: 12px;
+}
