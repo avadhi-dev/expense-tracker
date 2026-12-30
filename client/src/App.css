@@ -25,3 +25,66 @@ li { display: flex; justify-content: space-between; align-items: center; gap: 10
   display: inline-block;
   margin-right: 12px;
 }
+.reports p {
+  display: flex;
+  justify-content: space-between;
+  margin: 8px 0;
+}
+
+.reports button {
+  margin-top: 12px;
+  padding: 10px 16px;
+  cursor: pointer;
+}
+#root {
+  border: none !important;
+}
+.nav {
+  display: flex;
+  justify-content: flex-end;
+  gap: 24px;
+  padding: 16px 24px;
+}
+
+.nav a {
+  color: #1e2460;
+  font-weight: 600;
+  text-decoration: none;
+}
+#root {
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+}
+
+.app {
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  padding: 0 32px !important;
+  box-sizing: border-box;
+}
+.stats {
+  display: grid !important;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+
+.stats > * {
+  color: white !important;
+  border-radius: 16px;
+  padding: 20px;
+}
+
+.stats > * * {
+  color: white !important;
+}
+
+.stats > * { background: #2b2f6b !important; }
+.stats > * { background: #2b2f6b !important; }
+.stats > * { background: #2b2f6b !important; }
+.stats > * { background: #2b2f6b !important; }
+
+@media (max-width: 700px) {
+  .stats { grid-template-columns: repeat(2, 1fr); }
+}

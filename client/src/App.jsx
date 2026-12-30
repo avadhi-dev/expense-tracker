@@ -1,3 +1,4 @@
+import Reports from "./Reports";
 import { useState, useEffect } from 'react'
 import './App.css'
 import CategoryChart from "./CategoryChart";
@@ -34,6 +35,13 @@ function App() {
   const [search, setSearch] = useState('')
   const [filter, setFilter] = useState('All')
   const [month, setMonth] = useState(monthKey(new Date()))
+  const [page, setPage] = useState(window.location.hash);
+
+  useEffect(() => {
+  const change = () => setPage(window.location.hash);
+  window.addEventListener("hashchange", change);
+  return () => window.removeEventListener("hashchange", change);
+}, []);
 
   useEffect(() => {
     authFetch('/expenses').then((r) => r.json()).then(setExpenses).catch(console.log)
@@ -90,9 +98,30 @@ function App() {
     (filter === 'All' || e.category === filter))
 
   const options = Object.keys(icons).map((c) => <option key={c}>{c}</option>)
+  
+  const nav = (
+  <nav className="nav">
+    <a href="#">Dashboard</a>
+    <a href="#groups">Groups</a>
+    <a href="#report">Reports</a>
+    <a href="#profile">Profile</a>
+  </nav>
+);
+
+if (page === "#report") {
+  return <div>{nav}<Reports expenses={monthExpenses} /></div>;
+}
+if (page === "#groups") {
+  return <div>{nav}<h2>Groups: coming soon</h2></div>;
+}
+if (page === "#profile") {
+  return <div>{nav}<h2>Profile: coming soon</h2></div>;
+}
 
   return (
     <div className="app">
+    {nav}
+    
       <h1>Expense Tracker</h1>
       <p>
         <select value={month} onChange={(e) => setMonth(e.target.value)}>
@@ -104,7 +133,7 @@ function App() {
         </select>
       </p>
 
-      <div className="cards">
+      <div className="cards stats">
         <div className="card click" onClick={changeBudget}>Monthly budget<h2>Rs.{budget}</h2></div>
         <div className="card">Spent<h2>Rs.{spent}</h2></div>
         <div className="card main">Money left<h2>Rs.{left}</h2></div>
