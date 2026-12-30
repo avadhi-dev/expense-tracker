@@ -7,6 +7,8 @@ export default defineConfig({
         proxy: {
       '/expenses': 'http://localhost:3000',
       '/budget': 'http://localhost:3000',
+      '/signup': 'http://localhost:3000',
+      '/login': 'http://localhost:3000',
     },
   },
 })
