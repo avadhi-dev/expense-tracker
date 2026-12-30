@@ -1,139 +1,69 @@
-// const expenses = [
-//     { title: "Tea", amount: 20},
-//     { title: "Auto", amount: 50},
-// ];
-// let total = 0;
-// expenses.forEach((e) => {
-//     console.log(e.title + " - Rs." + e.amount);
-//     total += e.amount;
-// });
-
-// console.log("Total: Rs." + total);
-
-// const express = require("express");
-// const app = express();
-
-// const cors = require("cors");
-// app.use(cors());
-
-// app.get("/", (req, res) => {
-//     res.send("Hello, this is my Expense Tracker server!");
-
-// });
-
-// const expenses = [
-//     {title: "Tea", amount: 20},
-//     {title: "Auto", amount: 50},
-// ];
-
-// app.get("/expenses", (req, res) => {
-//     res.json(expenses);
-// });
-
-// app.use(express.json());
-
-// app.post("/expenses", (req, res) => {
-//     expenses.push(req.body);
-//     res.json(expenses);
-// });
-
-// app.delete("/expenses/:index", (req, res) =>{
-//     const index = Number(req.params.index);
-//     expenses.splice(index, 1);
-//     res.json(expenses);
-// });
-
-// app.listen(3000, () => {
-//     console.log("Server running on http://localhost:3000");
-// });
-// require("dotenv").config();
-// const mongoose = require("mongoose");
-
-// mongoose.connect(process.env.MONGO_URI)
-//   .then(() => console.log("MongoDB connected"))
-//   .catch((err) => console.log(err.message));
-
-// const express = require("express");
-// const cors = require("cors");
-
-// const app = express();
-// app.use(cors());
-// app.use(express.json());
-
-// const expenses = [
-//   { title: "Tea", amount: 20 },
-//   { title: "Auto", amount: 50 },
-// ];
-
-// app.get("/expenses", (req, res) => {
-//   res.json(expenses);
-// });
-
-// app.post("/expenses", (req, res) => {
-//   expenses.push(req.body);
-//   res.json(expenses);
-// });
-
-
-// app.delete("/expenses/:index", (req, res) => {
-//   expenses.splice(Number(req.params.index), 1);
-//   res.json(expenses);
-// });
-
-// app.listen(3000, () => {
-//   console.log("Server running on http://localhost:3000");
-// });
-
 require("dotenv").config();
 const express = require("express");
 const cors = require("cors");
 const mongoose = require("mongoose");
+const jwt = require("jsonwebtoken");
 
 const app = express();
 app.use(cors());
 app.use(express.json());
+app.use(require("./auth"));
+
+function checkLogin(req, res, next) {
+  try {
+    const token = req.headers.authorization.split(" ")[1];
+    req.userId = jwt.verify(token, process.env.JWT_SECRET).userId;
+    next();
+  } catch {
+    res.status(401).json({ message: "Please login" });
+  }
+}
 
 const Expense = mongoose.model("Expense", {
+  userId: String,
   title: String,
   amount: Number,
   category: String,
   date: { type: Date, default: Date.now }
 });
 
-app.get("/expenses", async (req, res) => {
-  res.json(await Expense.find());
+const Budget = mongoose.model("Budget", { userId: String, amount: Number });
+
+const myExpenses = (req) => Expense.find({ userId: req.userId });
+
+app.get("/expenses", checkLogin, async (req, res) => {
+  res.json(await myExpenses(req));
 });
 
-app.post("/expenses", async (req, res) => {
-  await Expense.create(req.body);
-  res.json(await Expense.find());
+app.post("/expenses", checkLogin, async (req, res) => {
+  await Expense.create({ ...req.body, userId: req.userId });
+  res.json(await myExpenses(req));
 });
 
-app.put("/expenses/:id", async (req, res) => {
-  await Expense.findByIdAndUpdate(req.params.id, req.body);
-  res.json(await Expense.find());
+app.put("/expenses/:id", checkLogin, async (req, res) => {
+  const { _id, userId, ...data } = req.body;
+  await Expense.findOneAndUpdate({ _id: req.params.id, userId: req.userId }, data);
+  res.json(await myExpenses(req));
 });
 
-app.delete("/expenses/:id", async (req, res) => {
-  await Expense.findByIdAndDelete(req.params.id);
-  res.json(await Expense.find());
+app.delete("/expenses/:id", checkLogin, async (req, res) => {
+  await Expense.findOneAndDelete({ _id: req.params.id, userId: req.userId });
+  res.json(await myExpenses(req));
 });
 
-const Budget = mongoose.model("Budget", { amount: Number });
-
-app.get("/budget", async (req, res) => {
-  const data = await Budget.findOne();
+app.get("/budget", checkLogin, async (req, res) => {
+  const data = await Budget.findOne({ userId: req.userId });
   res.json({ amount: data ? data.amount : 5000 });
 });
 
-app.put("/budget", async (req, res) => {
-  await Budget.findOneAndUpdate({}, { amount: req.body.amount }, { upsert: true });
+app.put("/budget", checkLogin, async (req, res) => {
+  await Budget.findOneAndUpdate({ userId: req.userId }, { amount: req.body.amount }, { upsert: true });
   res.json({ amount: req.body.amount });
 });
 
 mongoose.connect(process.env.MONGO_URI)
   .then(() => {
     console.log("MongoDB connected");
-    app.listen(3000, () => console.log("Server running on http://localhost:3000"));
+    app.listen(3000, () => console.log("Server running on port 3000"));
   })
   .catch((err) => console.log(err.message));
