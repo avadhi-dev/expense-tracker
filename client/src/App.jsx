@@ -15,6 +15,17 @@ const monthKey = (d) => {
   return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}`
 }
 
+function authFetch(url, options = {}) {
+  const headers = { ...options.headers, Authorization: `Bearer ${localStorage.getItem('token')}` }
+  return fetch(url, { ...options, headers }).then((r) => {
+    if (r.status === 401) {
+      localStorage.removeItem('token')
+      window.location.reload()
+    }
+    return r
+  })
+}
+
 function App() {
   const [expenses, setExpenses] = useState([])
   const [budget, setBudget] = useState(0)
@@ -25,12 +36,12 @@ function App() {
   const [month, setMonth] = useState(monthKey(new Date()))
 
   useEffect(() => {
-    fetch('/expenses').then((r) => r.json()).then(setExpenses).catch(console.log)
-    fetch('/budget').then((r) => r.json()).then((d) => setBudget(d.amount)).catch(console.log)
+    authFetch('/expenses').then((r) => r.json()).then(setExpenses).catch(console.log)
+    authFetch('/budget').then((r) => r.json()).then((d) => setBudget(d.amount)).catch(console.log)
   }, [])
 
   async function send(url, method, body) {
-    const res = await fetch(url, {
+    const res = await authFetch(url, {
       method,
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
