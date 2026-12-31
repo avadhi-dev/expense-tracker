@@ -1,3 +1,4 @@
+import Profile from "./Profile";
 import Groups from "./Groups";
 import Reports from "./Reports";
 import { useState, useEffect } from 'react'
@@ -116,7 +117,7 @@ if (page === "#groups") {
   return <div>{nav}<Groups authFetch={authFetch} /></div>;
 }
 if (page === "#profile") {
-  return <div>{nav}<h2>Profile: coming soon</h2></div>;
+  return <div className="app">{nav}<Profile authFetch={authFetch} expenses={monthExpenses} budget={budget} /></div>;
 }
 
   return (
