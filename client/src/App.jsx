@@ -1,3 +1,4 @@
+import Groups from "./Groups";
 import Reports from "./Reports";
 import { useState, useEffect } from 'react'
 import './App.css'
@@ -112,7 +113,7 @@ if (page === "#report") {
   return <div>{nav}<Reports expenses={monthExpenses} /></div>;
 }
 if (page === "#groups") {
-  return <div>{nav}<h2>Groups: coming soon</h2></div>;
+  return <div>{nav}<Groups authFetch={authFetch} /></div>;
 }
 if (page === "#profile") {
   return <div>{nav}<h2>Profile: coming soon</h2></div>;
@@ -133,7 +134,7 @@ if (page === "#profile") {
         </select>
       </p>
 
-      <div className="cards stats">
+      <div className="cards statsˀ">
         <div className="card click" onClick={changeBudget}>Monthly budget<h2>Rs.{budget}</h2></div>
         <div className="card">Spent<h2>Rs.{spent}</h2></div>
         <div className="card main">Money left<h2>Rs.{left}</h2></div>
