@@ -10,6 +10,7 @@ export default defineConfig({
       '/budget': 'http://localhost:3000',
       '/signup': 'http://localhost:3000',
       '/login': 'http://localhost:3000',
+      "/profile": "http://localhost:3000",
     },
   },
 })
