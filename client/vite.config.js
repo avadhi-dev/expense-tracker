@@ -6,6 +6,7 @@ export default defineConfig({
   server: {
         proxy: {
       '/expenses': 'http://localhost:3000',
+      '/groups': 'http://localhost:3000',
       '/budget': 'http://localhost:3000',
       '/signup': 'http://localhost:3000',
       '/login': 'http://localhost:3000',
