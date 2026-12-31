@@ -19,6 +19,8 @@ function checkLogin(req, res, next) {
   }
 }
 
+app.use("/groups", checkLogin, require("./groupRoutes"));
+
 const Expense = mongoose.model("Expense", {
   userId: String,
   title: String,
