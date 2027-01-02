@@ -112,7 +112,13 @@ function App() {
 );
 
 if (page === "#report") {
-  return <Reports expenses={expenses} />
+  return (
+  <div>
+    {nav}
+    <Reports expenses={expenses} />
+    <Insights authFetch={authFetch} />
+  </div>
+);
 }
 if (page === "#groups") {
   return <div>{nav}<Groups authFetch={authFetch} /></div>;
