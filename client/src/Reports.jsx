@@ -1,7 +1,27 @@
-export default function Reports({ expenses: list }) {
-  const month = list[0]?.date?.slice(0, 7);
+import { useState } from "react";
 
-  if (list.length === 0) return <p>No expenses for this month.</p>;
+export default function Reports({ expenses: all }) {
+  const now = new Date();
+  const [month, setMonth] = useState(
+    `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`
+  );
+  const list = all.filter(e => {
+  const d = new Date(e.date);
+  const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+  return key === month;
+});
+
+  const picker = (
+    <input type="month" value={month} onChange={e => setMonth(e.target.value)} />
+  );
+
+  if (list.length === 0)
+    return (
+      <div className="card reports">
+        {picker}
+        <p>No expenses for this month.</p>
+      </div>
+    );
 
   const total = list.reduce((sum, e) => sum + Number(e.amount), 0);
   const days = new Set(list.map(e => e.date.slice(0, 10))).size;
@@ -25,10 +45,11 @@ export default function Reports({ expenses: list }) {
     link.click();
     URL.revokeObjectURL(link.href);
   }
-
+{picker}
   return (
     <div className="card reports">
       <h2>Report for {month}</h2>
+        {picker}
       <p>Total spent: ₹{total}</p>
       <p>Number of expenses: {list.length}</p>
       <p>Average per spending day: ₹{Math.round(total / days)}</p>

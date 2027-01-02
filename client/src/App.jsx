@@ -79,7 +79,7 @@ function App() {
   }
 
   async function changeBudget() {
-    const amount = Number(window.prompt('Naya monthly budget:', budget))
+    const amount = Number(window.prompt('New monthly budget:', budget))
     if (amount > 0) setBudget((await send('/budget', 'PUT', { amount })).amount)
   }
 
@@ -112,7 +112,7 @@ function App() {
 );
 
 if (page === "#report") {
-  return <div>{nav}<Reports expenses={monthExpenses} /><Insights authFetch={authFetch} /></div>;
+  <Reports expenses={expenses} />
 }
 if (page === "#groups") {
   return <div>{nav}<Groups authFetch={authFetch} /></div>;
